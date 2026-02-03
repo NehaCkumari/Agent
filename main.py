@@ -13,8 +13,6 @@ from openinference.instrumentation.langchain import LangChainInstrumentor
 register()
 LangChainInstrumentor().instrument()
 
-
-
 # 1) Define graph state: a list of chat messages.
 class State(TypedDict):
     messages: Annotated[list, add_messages]
@@ -41,7 +39,22 @@ graph = builder.compile()
 
 
 if __name__ == "__main__":
-    result = graph.invoke(
-        {"messages": [HumanMessage(content="How Langchain is different from Langgraph?")]}
-    )
-    print(result["messages"][-1].content)
+    state: State = {"messages": []}
+
+    print("Type 'exit' to stop.\n")
+
+    while True:
+        user_text = input("You: ").strip()
+        if user_text.lower() in {"exit", "quit"}:
+            break
+
+        # add the new user message into the running conversation
+        state["messages"].append(HumanMessage(content=user_text))
+
+        # run one step of the graph (START -> call_llm -> END)
+        state = graph.invoke(state)
+
+        # print the latest assistant message
+        print("Bot:", state["messages"][-1].content)
+        print()
+
