@@ -6,6 +6,14 @@ from langgraph.graph.message import add_messages
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage
 
+from phoenix.otel import register
+from openinference.instrumentation.langchain import LangChainInstrumentor
+
+# Register Phoenix tracer (local)
+register()
+LangChainInstrumentor().instrument()
+
+
 
 # 1) Define graph state: a list of chat messages.
 class State(TypedDict):
