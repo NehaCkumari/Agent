@@ -34,6 +34,6 @@ graph = builder.compile()
 
 if __name__ == "__main__":
     result = graph.invoke(
-        {"messages": [HumanMessage(content="Explain LangGraph in one sentence.")]}
+        {"messages": [HumanMessage(content="How Langchain is different from Langgraph?")]}
     )
     print(result["messages"][-1].content)
