@@ -1,0 +1,39 @@
+from typing_extensions import TypedDict, Annotated
+
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.messages import HumanMessage
+
+
+# 1) Define graph state: a list of chat messages.
+class State(TypedDict):
+    messages: Annotated[list, add_messages]
+
+
+# 2) Create an LLM client (change model if needed).
+llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash")
+
+
+# 3) Define a node: it takes state in, returns state updates out.
+def call_llm(state: State) -> dict:
+    response = llm.invoke(state["messages"])
+    # add_messages will append this AI message into the state's messages list
+    return {"messages": [response]}
+
+
+# 4) Build the graph: START -> call_llm -> END
+builder = StateGraph(State)
+builder.add_node("call_llm", call_llm)
+builder.add_edge(START, "call_llm")
+builder.add_edge("call_llm", END)
+
+graph = builder.compile()
+
+
+if __name__ == "__main__":
+    result = graph.invoke(
+        {"messages": [HumanMessage(content="Explain LangGraph in one sentence.")]}
+    )
+    print(result["messages"][-1].content)
